@@ -1,0 +1,73 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: doctor-service
+              uri: ${DOCTOR_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/doctors/**
+              filters:
+                - RequestSize=10485760
+            - id: patient-service
+              uri: ${PATIENT_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/patients/**
+              filters:
+                - RequestSize=10485760
+            - id: appointment-service
+              uri: ${APPOINTMENT_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/appointments/**
+              filters:
+                - RequestSize=10485760
+            - id: confirmation-service
+              uri: ${CONFIRMATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/v1/confirmations/**
+              filters:
+                - RequestSize=10485760
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*}
+                allowed-methods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowed-headers:
+                  - Authorization
+                  - Content-Type
+                  - Accept
+                  - X-Request-ID
+                  - Idempotency-Key
+                allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
+                max-age: 3600
+          httpclient:
+            connect-timeout: ${GATEWAY_CONNECT_TIMEOUT_MS:3000}
+            response-timeout: ${GATEWAY_RESPONSE_TIMEOUT:5s}
+            pool:
+              type: fixed
+              max-connections: ${GATEWAY_MAX_CONNECTIONS:500}
+              acquire-timeout: ${GATEWAY_PENDING_ACQUIRE_TIMEOUT_MS:3000}
+      discovery:
+        locator:
+          enabled: false
+
+server:
+  port: ${GATEWAY_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

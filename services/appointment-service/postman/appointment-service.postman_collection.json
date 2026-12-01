@@ -1,0 +1,204 @@
+{
+  "info": {
+    "name": "Clinic Appointment Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8083"
+    },
+    {
+      "key": "appointmentId",
+      "value": "1"
+    },
+    {
+      "key": "appointmentCode",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "postman-appointment-001"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": 100,\n  \"doctorId\": 200,\n  \"appointmentDate\": \"2099-12-01\",\n  \"startTime\": \"09:00:00\",\n  \"endTime\": \"09:30:00\",\n  \"durationMinutes\": 30,\n  \"appointmentType\": \"GENERAL\",\n  \"reasonForVisit\": \"Routine examination\",\n  \"symptoms\": null,\n  \"notes\": null\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/appointments"
+      },
+      "response": []
+    },
+    {
+      "name": "List Appointments",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/appointments?page=0&size=20&sortBy=createdAt&sortDirection=desc"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Appointment",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Appointment by Code",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/appointments/code/{{appointmentCode}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Update Appointment Information",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"appointmentType\": \"FOLLOW_UP\",\n  \"reasonForVisit\": \"Follow-up examination\",\n  \"symptoms\": null,\n  \"notes\": \"Updated by Postman\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"
+      },
+      "response": []
+    },
+    {
+      "name": "Reschedule Appointment",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"newAppointmentDate\": \"2099-12-02\",\n  \"newStartTime\": \"10:00:00\",\n  \"newEndTime\": \"10:30:00\",\n  \"durationMinutes\": 30,\n  \"reason\": \"Patient requested another time\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/reschedule"
+      },
+      "response": []
+    },
+    {
+      "name": "Confirm Appointment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/confirm"
+      },
+      "response": []
+    },
+    {
+      "name": "Check In Appointment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/check-in"
+      },
+      "response": []
+    },
+    {
+      "name": "Start Appointment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/start"
+      },
+      "response": []
+    },
+    {
+      "name": "Complete Appointment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/complete"
+      },
+      "response": []
+    },
+    {
+      "name": "Cancel Appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Patient cannot attend\",\n  \"cancelledBy\": \"patient-service-user\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/cancel"
+      },
+      "response": []
+    },
+    {
+      "name": "Reject Appointment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Outside the doctor's clinical scope\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/reject"
+      },
+      "response": []
+    },
+    {
+      "name": "Mark No Show",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/no-show"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Appointment History",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/history"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Appointment Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}/status"
+      },
+      "response": []
+    },
+    {
+      "name": "Soft Delete Appointment",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/v1/appointments/{{appointmentId}}"
+      },
+      "response": []
+    }
+  ]
+}

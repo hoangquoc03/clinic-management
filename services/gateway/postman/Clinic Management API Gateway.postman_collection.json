@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "Clinic Management API Gateway",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayBaseUrl", "value": "http://localhost:8080" },
+    { "key": "doctorServiceUrl", "value": "http://localhost:8081" },
+    { "key": "patientServiceUrl", "value": "http://localhost:8082" },
+    { "key": "appointmentServiceUrl", "value": "http://localhost:8083" },
+    { "key": "confirmationServiceUrl", "value": "http://localhost:8084" }
+  ],
+  "item": [
+    {
+      "name": "Doctor - GET",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "X-Request-ID", "value": "postman-doctor-1" }],
+        "url": "{{gatewayBaseUrl}}/api/v1/doctors"
+      }
+    },
+    {
+      "name": "Doctor - POST",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-Request-ID", "value": "postman-doctor-post" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{gatewayBaseUrl}}/api/v1/doctors"
+      }
+    },
+    {
+      "name": "Doctor - PUT",
+      "request": { "method": "PUT", "header": [{ "key": "X-Request-ID", "value": "postman-doctor-put" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{gatewayBaseUrl}}/api/v1/doctors/1" }
+    },
+    {
+      "name": "Doctor - PATCH",
+      "request": { "method": "PATCH", "header": [{ "key": "X-Request-ID", "value": "postman-doctor-patch" }], "body": { "mode": "raw", "raw": "{}" }, "url": "{{gatewayBaseUrl}}/api/v1/doctors/1" }
+    },
+    {
+      "name": "Doctor - DELETE",
+      "request": { "method": "DELETE", "header": [{ "key": "X-Request-ID", "value": "postman-doctor-delete" }], "url": "{{gatewayBaseUrl}}/api/v1/doctors/1" }
+    },
+    {
+      "name": "Patient - GET",
+      "request": { "method": "GET", "header": [{ "key": "X-Request-ID", "value": "postman-patient-1" }], "url": "{{gatewayBaseUrl}}/api/v1/patients" }
+    },
+    {
+      "name": "Appointment - GET",
+      "request": { "method": "GET", "header": [{ "key": "X-Request-ID", "value": "postman-appointment-1" }], "url": "{{gatewayBaseUrl}}/api/v1/appointments" }
+    },
+    {
+      "name": "Confirmation - GET",
+      "request": { "method": "GET", "header": [{ "key": "X-Request-ID", "value": "postman-confirmation-1" }], "url": "{{gatewayBaseUrl}}/api/v1/confirmations" }
+    },
+    {
+      "name": "Query parameters forwarded",
+      "request": { "method": "GET", "url": "{{gatewayBaseUrl}}/api/v1/appointments?status=PENDING&from=2026-01-01" }
+    },
+    {
+      "name": "Unknown route",
+      "request": { "method": "GET", "url": "{{gatewayBaseUrl}}/api/v1/unknown" }
+    },
+    {
+      "name": "Downstream unavailable",
+      "request": { "method": "GET", "header": [{ "key": "X-Request-ID", "value": "postman-downstream-off" }], "url": "{{gatewayBaseUrl}}/api/v1/doctors" }
+    }
+  ]
+}

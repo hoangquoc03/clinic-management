@@ -1,0 +1,179 @@
+services:
+  doctor-db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: doctor_db
+      POSTGRES_USER: doctor_user
+      POSTGRES_PASSWORD: ${DOCTOR_DB_PASSWORD}
+    volumes:
+      - doctor-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doctor_user -d doctor_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - clinic-network
+
+  patient-db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: patient_db
+      POSTGRES_USER: patient_user
+      POSTGRES_PASSWORD: ${PATIENT_DB_PASSWORD}
+    volumes:
+      - patient-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U patient_user -d patient_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - clinic-network
+
+  appointment-db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: appointment_db
+      POSTGRES_USER: appointment_user
+      POSTGRES_PASSWORD: ${APPOINTMENT_DB_PASSWORD}
+    volumes:
+      - appointment-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appointment_user -d appointment_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - clinic-network
+
+  confirmation-db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: confirmation_db
+      POSTGRES_USER: confirmation_user
+      POSTGRES_PASSWORD: ${CONFIRMATION_DB_PASSWORD}
+    volumes:
+      - confirmation-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U confirmation_user -d confirmation_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - clinic-network
+
+  doctor-service:
+    build:
+      context: ./services/doctor-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://doctor-db:5432/doctor_db
+      DB_USERNAME: doctor_user
+      DB_PASSWORD: ${DOCTOR_DB_PASSWORD}
+    depends_on:
+      doctor-db:
+        condition: service_healthy
+    networks:
+      - clinic-network
+
+  patient-service:
+    build:
+      context: ./services/patient-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://patient-db:5432/patient_db
+      DB_USERNAME: patient_user
+      DB_PASSWORD: ${PATIENT_DB_PASSWORD}
+    depends_on:
+      patient-db:
+        condition: service_healthy
+    networks:
+      - clinic-network
+
+  appointment-service:
+    build:
+      context: ./services/appointment-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://appointment-db:5432/appointment_db
+      DB_USERNAME: appointment_user
+      DB_PASSWORD: ${APPOINTMENT_DB_PASSWORD}
+      DOCTOR_SERVICE_BASE_URL: http://doctor-service:8081
+      PATIENT_SERVICE_BASE_URL: http://patient-service:8082
+      CONFIRMATION_SERVICE_BASE_URL: http://confirmation-service:8084
+    depends_on:
+      appointment-db:
+        condition: service_healthy
+      doctor-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+    networks:
+      - clinic-network
+
+  confirmation-service:
+    build:
+      context: ./services/confirmation-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://confirmation-db:5432/confirmation_db
+      DB_USERNAME: confirmation_user
+      DB_PASSWORD: ${CONFIRMATION_DB_PASSWORD}
+      APPOINTMENT_SERVICE_BASE_URL: http://appointment-service:8083
+      PATIENT_SERVICE_BASE_URL: http://patient-service:8082
+    depends_on:
+      confirmation-db:
+        condition: service_healthy
+      appointment-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+    networks:
+      - clinic-network
+
+  gateway:
+    build:
+      context: ./services/gateway
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DOCTOR_SERVICE_URL: http://doctor-service:8081
+      PATIENT_SERVICE_URL: http://patient-service:8082
+      APPOINTMENT_SERVICE_URL: http://appointment-service:8083
+      CONFIRMATION_SERVICE_URL: http://confirmation-service:8084
+    ports:
+      - "8080:8080"
+    depends_on:
+      doctor-service:
+        condition: service_started
+      patient-service:
+        condition: service_started
+      appointment-service:
+        condition: service_started
+      confirmation-service:
+        condition: service_started
+    networks:
+      - clinic-network
+
+volumes:
+  doctor-postgres-data:
+    external: true
+  patient-postgres-data:
+    external: true
+  appointment-postgres-data:
+    external: true
+  confirmation-postgres-data:
+    external: true
+
+networks:
+  clinic-network:
+    external: true
