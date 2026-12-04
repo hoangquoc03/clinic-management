@@ -68,7 +68,7 @@ services:
       - clinic-network
 
   doctor-service:
-    image: ghcr.io/hoangquoc03/clinic-management/doctor-service:${IMAGE_TAG:-4e885a8}
+    image: ghcr.io/hoangquoc03/clinic-management/doctor-service:${IMAGE_TAG:-dab54bd}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://doctor-db:5432/doctor_db
@@ -81,7 +81,7 @@ services:
       - clinic-network
 
   patient-service:
-    image: ghcr.io/hoangquoc03/clinic-management/patient-service:${IMAGE_TAG:-4e885a8}
+    image: ghcr.io/hoangquoc03/clinic-management/patient-service:${IMAGE_TAG:-dab54bd}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://patient-db:5432/patient_db
@@ -94,7 +94,7 @@ services:
       - clinic-network
 
   appointment-service:
-    image: ghcr.io/hoangquoc03/clinic-management/appointment-service:${IMAGE_TAG:-4e885a8}
+    image: ghcr.io/hoangquoc03/clinic-management/appointment-service:${IMAGE_TAG:-dab54bd}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://appointment-db:5432/appointment_db
@@ -114,7 +114,7 @@ services:
       - clinic-network
 
   confirmation-service:
-    image: ghcr.io/hoangquoc03/clinic-management/confirmation-service:${IMAGE_TAG:-4e885a8}
+    image: ghcr.io/hoangquoc03/clinic-management/confirmation-service:${IMAGE_TAG:-dab54bd}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://confirmation-db:5432/confirmation_db
@@ -133,7 +133,7 @@ services:
       - clinic-network
 
   gateway:
-    image: ghcr.io/hoangquoc03/clinic-management/gateway:${IMAGE_TAG:-4e885a8}
+    image: ghcr.io/hoangquoc03/clinic-management/gateway:${IMAGE_TAG:-dab54bd}
     restart: unless-stopped
     environment:
       DOCTOR_SERVICE_URL: http://doctor-service:8081
@@ -141,7 +141,7 @@ services:
       APPOINTMENT_SERVICE_URL: http://appointment-service:8083
       CONFIRMATION_SERVICE_URL: http://confirmation-service:8084
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       doctor-service:
         condition: service_started
@@ -154,6 +154,23 @@ services:
     networks:
       - clinic-network
 
+  prometheus:
+    image: prom/prometheus:v3.8.1
+    container_name: clinic-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=1d
+    mem_limit: 160m
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - clinic-network
+
 volumes:
   doctor-postgres-data:
     external: true
@@ -163,6 +180,7 @@ volumes:
     external: true
   confirmation-postgres-data:
     external: true
+  prometheus-data:
 
 networks:
   clinic-network:
