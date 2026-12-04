@@ -32,7 +32,7 @@ spring:
                 - RequestSize=10485760
           globalcors:
             cors-configurations:
-              '[/**]':
+              "[/**]":
                 allowed-origin-patterns: ${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:*}
                 allowed-methods:
                   - GET
@@ -46,6 +46,7 @@ spring:
                   - Content-Type
                   - Accept
                   - X-Request-ID
+                  - X-Trace-Id
                   - Idempotency-Key
                 allow-credentials: ${CORS_ALLOW_CREDENTIALS:true}
                 max-age: 3600
@@ -71,3 +72,8 @@ management:
   endpoint:
     health:
       show-details: never
+
+logging:
+  structured:
+    format:
+      console: ecs
