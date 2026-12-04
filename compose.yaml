@@ -68,8 +68,7 @@ services:
       - clinic-network
 
   doctor-service:
-    build:
-        image: ghcr.io/hoangquoc03/clinic-management/doctor-service:${IMAGE_TAG:-4e885a8}
+    image: ghcr.io/hoangquoc03/clinic-management/doctor-service:${IMAGE_TAG:-4e885a8}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://doctor-db:5432/doctor_db
@@ -82,9 +81,7 @@ services:
       - clinic-network
 
   patient-service:
-    build:
-      context: ./services/patient-service
-      dockerfile: Dockerfile
+    image: ghcr.io/hoangquoc03/clinic-management/patient-service:${IMAGE_TAG:-4e885a8}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://patient-db:5432/patient_db
@@ -97,9 +94,7 @@ services:
       - clinic-network
 
   appointment-service:
-    build:
-      context: ./services/appointment-service
-      dockerfile: Dockerfile
+    image: ghcr.io/hoangquoc03/clinic-management/appointment-service:${IMAGE_TAG:-4e885a8}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://appointment-db:5432/appointment_db
@@ -119,9 +114,7 @@ services:
       - clinic-network
 
   confirmation-service:
-    build:
-      context: ./services/confirmation-service
-      dockerfile: Dockerfile
+    image: ghcr.io/hoangquoc03/clinic-management/confirmation-service:${IMAGE_TAG:-4e885a8}
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://confirmation-db:5432/confirmation_db
@@ -140,9 +133,7 @@ services:
       - clinic-network
 
   gateway:
-    build:
-      context: ./services/gateway
-      dockerfile: Dockerfile
+    image: ghcr.io/hoangquoc03/clinic-management/gateway:${IMAGE_TAG:-4e885a8}
     restart: unless-stopped
     environment:
       DOCTOR_SERVICE_URL: http://doctor-service:8081
