@@ -1,9 +1,12 @@
+
 package org.example.patientservice.filter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -20,6 +23,9 @@ public class TraceIdFilter extends OncePerRequestFilter {
 
     private static final String TRACE_HEADER = "X-Trace-Id";
     private static final String TRACE_MDC_KEY = "trace.id";
+
+    private static final Logger log =
+            LoggerFactory.getLogger(TraceIdFilter.class);
 
     private static final Pattern VALID_TRACE_ID =
             Pattern.compile("[A-Za-z0-9._~-]{1,128}");
@@ -43,6 +49,13 @@ public class TraceIdFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } finally {
+            log.info(
+                    "HTTP request completed: method={}, path={}, status={}",
+                    request.getMethod(),
+                    request.getRequestURI(),
+                    response.getStatus()
+            );
+
             MDC.remove(TRACE_MDC_KEY);
         }
     }
