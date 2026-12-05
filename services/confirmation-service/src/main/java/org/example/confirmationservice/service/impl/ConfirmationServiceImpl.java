@@ -377,8 +377,9 @@ public class ConfirmationServiceImpl implements ConfirmationService {
         String date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         byte[] bytes = new byte[4];
         secureRandom.nextBytes(bytes);
-        String random = Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(bytes).replace("-", "").replace("_", "");
+
+        String random = java.util.HexFormat.of().formatHex(bytes);
+
         return "CONF-" + date + "-" + random.substring(0, 6).toUpperCase(Locale.ROOT);
     }
 
